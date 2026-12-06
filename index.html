@@ -12,7 +12,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: transparent; /* Fondo transparente */
+    background: transparent;
   }
   canvas {
     display: block;
@@ -37,23 +37,27 @@
     height = canvas.height = window.innerHeight;
   });
 
-  // Ajustes de la nieve suave
-  const cantidadCopos = 100; // Cantidad de copos en pantalla
+  // Ajustes para que se vean mucho mejor
+  const cantidadCopos = 140; 
   const copos = [];
 
   for (let i = 0; i < cantidadCopos; i++) {
     copos.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      radio: Math.random() * 3 + 1,      // Tamaño entre 1px y 4px
-      velocidadY: Math.random() * 1 + 0.4, // Caída lenta y suave
+      radio: Math.random() * 4 + 2.5,       // Más grandes (entre 2.5px y 6.5px)
+      velocidadY: Math.random() * 1.1 + 0.5, // Caída suave y constante
       velocidadX: Math.random() * 0.6 - 0.3, // Ligero movimiento lateral
-      opacidad: Math.random() * 0.6 + 0.3  // Transparencia variada
+      opacidad: Math.random() * 0.35 + 0.65  // Mucho más visibles (65% a 100%)
     });
   }
 
   function animar() {
     ctx.clearRect(0, 0, width, height);
+
+    // Añade un brillo suave para que resalten en cualquier fondo
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+    ctx.shadowBlur = 6;
 
     for (let i = 0; i < copos.length; i++) {
       const c = copos[i];
@@ -63,17 +67,22 @@
       ctx.fillStyle = `rgba(255, 255, 255, ${c.opacidad})`;
       ctx.fill();
 
+      // Borde sutil para que se distinga incluso sobre fondos claros
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = 'rgba(200, 220, 255, 0.4)';
+      ctx.stroke();
+
       // Actualizar posición
       c.y += c.velocidadY;
-      c.x += c.velocidadX + Math.sin(c.y * 0.01) * 0.2; // Balanceo suave
+      c.x += c.velocidadX + Math.sin(c.y * 0.01) * 0.25;
 
       // Reiniciar copo al llegar abajo
-      if (c.y > height) {
-        c.y = -5;
+      if (c.y > height + 10) {
+        c.y = -10;
         c.x = Math.random() * width;
       }
-      if (c.x > width) c.x = 0;
-      if (c.x < 0) c.x = width;
+      if (c.x > width + 10) c.x = -10;
+      if (c.x < -10) c.x = width + 10;
     }
 
     requestAnimationFrame(animar);
